@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI챗GPT교육지도사 자격검정</title>
+<style>
+  :root {
+    --primary: #4a90d9;
+    --primary-dark: #2c6fad;
+    --primary-light: #d6eaf8;
+    --secondary: #5dade2;
+    --accent: #e8a87c;
+    --bg: #f4f9fd;
+    --card: #ffffff;
+    --text: #2d2d2d;
+    --text-sub: #666;
+    --border: #c5dff0;
+    --pass: #4caf6e;
+    --fail: #e05c5c;
+    --shadow: 0 4px 20px rgba(74,144,217,0.15);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #4a90d9 0%, #2c6fad 50%, #1a5276 100%);
+    color: white;
+    padding: 36px 20px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  header h1 { font-size: clamp(20px,5vw,28px); font-weight: 800; position: relative; }
+  header p { font-size: 14px; opacity: .85; margin-top: 6px; position: relative; }
+  .container { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* 카드 */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+
+  /* 시작 화면 */
+  .exam-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px,1fr));
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .info-item {
+    background: var(--primary-light);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .info-item .label { font-size: 11px; color: var(--text-sub); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .info-item .value { font-size: 18px; font-weight: 800; color: var(--primary-dark); }
+  .notice {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #795548;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-sub); }
+  .form-group input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-group input:focus { border-color: var(--primary); }
+
+  /* 버튼 */
+  .btn {
+    display: inline-block;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    text-align: center;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    width: 100%;
+    box-shadow: 0 4px 14px rgba(74,144,217,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(74,144,217,0.5); }
+  .btn-secondary {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 14px;
+    padding: 10px 24px;
+  }
+
+  /* 타이머 */
+  .timer-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .timer {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .timer.warn { color: #e05c5c; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+  .progress-wrap { flex: 1; margin: 0 20px; }
+  .progress-label { font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg,var(--primary),var(--secondary)); border-radius: 4px; transition: width .3s; }
+
+  /* 문제 */
+  .question-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+  .q-num { font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .q-text { font-size: 17px; font-weight: 600; line-height: 1.6; margin-bottom: 20px; }
+  .options { display: grid; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all .18s;
+    font-size: 15px;
+    background: white;
+    text-align: left;
+  }
+  .option:hover { border-color: var(--primary); background: var(--primary-light); }
+  .option.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+  .option .circle {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+    color: var(--text-sub);
+  }
+  .option.selected .circle { background: var(--primary); border-color: var(--primary); color: white; }
+
+  .submit-wrap { text-align: center; padding: 24px 0; }
+  .unanswered-note { color: #e05c5c; font-size: 14px; margin-top: 10px; display: none; }
+
+  /* 결과 */
+  .result-hero { text-align: center; padding: 12px 0 28px; }
+  .score-display {
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1;
+    margin: 16px 0 8px;
+  }
+  .score-display.pass { color: var(--pass); }
+  .score-display.fail { color: var(--fail); }
+  .result-badge {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .result-badge.pass { background: #e8f5e9; color: var(--pass); }
+  .result-badge.fail { background: #fce4e4; color: var(--fail); }
+  .result-sub { font-size: 15px; color: var(--text-sub); margin-top: 6px; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .stat { background: var(--primary-light); border-radius: 12px; padding: 16px; text-align: center; }
+  .stat .sv { font-size: 24px; font-weight: 800; color: var(--primary-dark); }
+  .stat .sl { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+  .cert-link {
+    display: block;
+    background: linear-gradient(135deg,var(--pass),#2e7d32);
+    color: white;
+    text-align: center;
+    padding: 18px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: 20px;
+    box-shadow: 0 4px 14px rgba(76,175,110,0.4);
+    transition: all .2s;
+  }
+  .cert-link:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(76,175,110,0.5); }
+  .retry-btn { margin-top: 14px; width: 100%; }
+
+  /* 숨김 */
+  [data-screen] { display: none; }
+  [data-screen].active { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="position:relative">
+    <div class="badge">🤖 AI 자격검정</div>
+    <h1>AI챗GPT교육지도사</h1>
+    <p>자격검정 모의고사</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 시작 화면 -->
+  <div data-screen="intro" class="active">
+    <div class="card">
+      <h2 style="font-size:20px;margin-bottom:6px;">시험 안내</h2>
+      <p style="color:var(--text-sub);font-size:14px;margin-bottom:20px;">아래 정보를 확인하고 응시자 정보를 입력해 주세요.</p>
+      <div class="exam-info">
+        <div class="info-item"><div class="label">총 문항</div><div class="value">30문항</div></div>
+        <div class="info-item"><div class="label">제한시간</div><div class="value">40분</div></div>
+        <div class="info-item"><div class="label">합격기준</div><div class="value">60점 이상</div></div>
+        <div class="info-item"><div class="label">출제방식</div><div class="value">랜덤</div></div>
+      </div>
+      <div class="notice">
+        ⚠️ 시험 시작 후 새로고침하면 답안이 초기화됩니다.<br>
+        ✅ 모든 문항에 답한 후 제출 버튼을 클릭하세요.<br>
+        🤖 AI챗GPT교육지도사 과정 전범위에서 출제됩니다.
+      </div>
+      <div class="form-group">
+        <label>응시자 성명</label>
+        <input type="text" id="inp-name" placeholder="이름을 입력하세요" />
+      </div>
+      <div class="form-group">
+        <label>응시 번호 (선택)</label>
+        <input type="text" id="inp-id" placeholder="수험번호를 입력하세요" />
+      </div>
+      <button class="btn btn-primary" onclick="startExam()">시험 시작하기 →</button>
+    </div>
+  </div>
+
+  <!-- 시험 화면 -->
+  <div data-screen="exam">
+    <div class="timer-bar">
+      <div class="timer" id="timer">40:00</div>
+      <div class="progress-wrap">
+        <div class="progress-label" id="prog-label">0 / 30 답변 완료</div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div id="questions-wrap"></div>
+    <div class="submit-wrap">
+      <button class="btn btn-primary" style="max-width:320px" onclick="submitExam()">📋 최종 제출하기</button>
+      <div class="unanswered-note" id="unanswered-note">⚠️ 아직 답하지 않은 문항이 있습니다.</div>
+    </div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div data-screen="result">
+    <div class="card">
+      <div class="result-hero" id="result-hero"></div>
+      <div class="result-stats" id="result-stats"></div>
+      <div id="result-action"></div>
+      <button class="btn btn-secondary retry-btn" onclick="location.reload()">🔄 다시 응시하기</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// 문제 은행 (50문항)
+// ══════════════════════════════════════════
+const QUESTION_BANK = [
+  {
+    q: "ChatGPT에서 'GPT'의 풀 명칭으로 올바른 것은?",
+    opts: ["Generative Pre-trained Transformer", "General Purpose Technology", "Graphic Processing Terminal", "Global Pattern Training"],
+    ans: 0
+  },
+  {
+    q: "ChatGPT를 개발한 회사는 어디인가?",
+    opts: ["Google", "Meta", "OpenAI", "Microsoft"],
+    ans: 2
+  },
+  {
+    q: "생성형 AI(Generative AI)의 핵심 기능은 무엇인가?",
+    opts: ["데이터를 삭제하는 것", "새로운 콘텐츠를 생성하는 것", "데이터를 분류하는 것", "데이터를 압축하는 것"],
+    ans: 1
+  },
+  {
+    q: "프롬프트 엔지니어링(Prompt Engineering)이란 무엇인가?",
+    opts: ["AI 하드웨어를 설계하는 기술", "AI 모델을 훈련시키는 과정", "AI에게 원하는 결과를 얻기 위해 입력을 최적화하는 기술", "AI의 보안을 관리하는 기술"],
+    ans: 2
+  },
+  {
+    q: "ChatGPT에서 '환각(Hallucination)' 현상이란?",
+    opts: ["AI가 이미지를 생성하는 것", "AI가 사실과 다른 정보를 마치 사실처럼 생성하는 것", "AI가 응답을 거부하는 것", "AI가 과부하 상태에 빠지는 것"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 교육 현장에서 활용할 때 가장 주의해야 할 점은?",
+    opts: ["응답 속도가 느릴 수 있음", "인터넷 연결이 필요함", "생성된 정보의 정확성 검증", "한국어 지원이 부족함"],
+    ans: 2
+  },
+  {
+    q: "LLM(Large Language Model)의 의미는?",
+    opts: ["대형 언어 모델", "로컬 학습 모델", "선형 논리 메커니즘", "저지연 언어 메커니즘"],
+    ans: 0
+  },
+  {
+    q: "ChatGPT의 학습 방법인 RLHF의 의미는?",
+    opts: ["Reinforcement Learning from Human Feedback", "Random Learning High Frequency", "Recursive Learning Human Framework", "Regulated Language Handling Function"],
+    ans: 0
+  },
+  {
+    q: "효과적인 프롬프트 작성 시 포함해야 할 요소로 가장 적절한 것은?",
+    opts: ["짧고 단순한 명령어만 사용", "역할, 맥락, 구체적 지시, 출력 형식 명시", "영어로만 작성", "질문을 반복하여 강조"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 교육에 활용할 때 '역할극(Role-play)' 기법의 장점은?",
+    opts: ["정확한 정보만 제공됨", "학습자의 비판적 사고와 창의성을 자극함", "채점이 자동화됨", "교사 역할을 완전히 대체함"],
+    ans: 1
+  },
+  {
+    q: "AI 윤리에서 '알고리즘 편향(Bias)'이란?",
+    opts: ["AI가 빠르게 학습하는 것", "훈련 데이터의 편향으로 AI 결과가 불공정해지는 현상", "AI가 너무 많은 데이터를 처리하는 것", "AI 모델이 복잡해지는 것"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 활용한 수업 설계 시 '역방향 설계(Backward Design)'의 첫 단계는?",
+    opts: ["교수 활동 설계", "평가 도구 개발", "학습 목표 설정", "교재 선정"],
+    ans: 2
+  },
+  {
+    q: "다음 중 ChatGPT가 할 수 없는 것은?",
+    opts: ["텍스트 요약", "코드 작성", "실시간 인터넷 검색(기본 버전)", "글 번역"],
+    ans: 2
+  },
+  {
+    q: "ChatGPT API를 활용하면 가능한 것은?",
+    opts: ["ChatGPT를 자신의 애플리케이션에 통합", "ChatGPT 모델을 직접 수정", "무제한 무료 사용", "오프라인 환경에서 사용"],
+    ans: 0
+  },
+  {
+    q: "프롬프트에서 'Few-shot prompting'이란?",
+    opts: ["프롬프트를 짧게 작성하는 방법", "예시를 몇 개 포함하여 AI에게 패턴을 학습시키는 방법", "여러 번 반복 질문하는 방법", "단순한 키워드만 입력하는 방법"],
+    ans: 1
+  },
+  {
+    q: "교육 현장에서 ChatGPT 활용의 교사 역할 변화로 가장 적절한 것은?",
+    opts: ["교사 역할이 완전히 사라짐", "지식 전달자에서 학습 촉진자로 변화", "교사가 AI로 대체됨", "교사의 업무가 더 단순해짐"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 활용한 글쓰기 교육에서 '프롬프트 체이닝(Prompt Chaining)'이란?",
+    opts: ["여러 개의 프롬프트를 순서대로 연결하여 복잡한 작업을 수행하는 것", "프롬프트를 영어로만 작성하는 것", "동일한 프롬프트를 반복 사용하는 것", "짧은 프롬프트를 연속 입력하는 것"],
+    ans: 0
+  },
+  {
+    q: "AI 저작권 관련 올바른 설명은?",
+    opts: ["AI가 생성한 콘텐츠는 AI에게 저작권이 있음", "AI가 생성한 콘텐츠의 저작권 귀속은 국가마다 다를 수 있음", "AI 콘텐츠는 저작권 적용 대상이 아님", "AI 콘텐츠는 모두 공공 도메인임"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT에게 좋은 결과를 얻기 위한 프롬프트 작성 원칙 중 틀린 것은?",
+    opts: ["구체적으로 작성한다", "원하는 형식을 명시한다", "최대한 모호하게 작성한다", "예시를 제공한다"],
+    ans: 2
+  },
+  {
+    q: "Transformer 아키텍처의 핵심 메커니즘은?",
+    opts: ["합성곱 신경망(CNN)", "순환 신경망(RNN)", "어텐션 메커니즘(Attention Mechanism)", "결정 트리(Decision Tree)"],
+    ans: 2
+  },
+  {
+    q: "ChatGPT를 활용한 개인화 학습의 장점으로 가장 적절한 것은?",
+    opts: ["모든 학생에게 동일한 내용을 제공", "학생의 수준과 관심에 맞는 맞춤형 콘텐츠 제공", "교사 없이 완전 자동화된 교육 가능", "시험 문제 유출 방지"],
+    ans: 1
+  },
+  {
+    q: "다음 중 'Zero-shot prompting'에 대한 설명으로 올바른 것은?",
+    opts: ["예시 없이 직접 지시만으로 AI에게 작업을 요청하는 방법", "예시를 0개 포함하는 실수", "AI를 초기화하는 과정", "영어 프롬프트를 한국어로 번역하는 것"],
+    ans: 0
+  },
+  {
+    q: "ChatGPT를 활용한 평가(Assessment)에서 가장 적절한 활용 방법은?",
+    opts: ["학생이 AI 답변을 그대로 제출하도록 허용", "AI 생성 답변을 기준 답안으로만 사용", "형성평가, 피드백 생성, 루브릭 개발 보조 도구로 활용", "ChatGPT가 최종 채점을 담당"],
+    ans: 2
+  },
+  {
+    q: "다음 중 ChatGPT의 토큰(Token)에 대한 설명으로 올바른 것은?",
+    opts: ["ChatGPT 결제 단위", "ChatGPT가 텍스트를 처리하는 기본 단위", "ChatGPT 사용자 인증 코드", "ChatGPT 서버 주소"],
+    ans: 1
+  },
+  {
+    q: "AI 교육 지도사가 갖춰야 할 핵심 역량으로 가장 적절한 것은?",
+    opts: ["AI 프로그래밍 능력", "AI 도구 활용 능력 및 비판적 사고력", "AI 하드웨어 수리 능력", "AI 데이터베이스 관리 능력"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 활용해 수업 자료를 만들 때 '템플릿 프롬프트'의 장점은?",
+    opts: ["매번 다른 결과를 얻을 수 있음", "반복적으로 일관된 형식의 자료를 효율적으로 생성 가능", "AI가 자동으로 업데이트함", "추가 비용 없이 사용 가능"],
+    ans: 1
+  },
+  {
+    q: "디지털 리터러시(Digital Literacy)와 AI 리터러시의 관계로 옳은 것은?",
+    opts: ["두 개념은 완전히 다른 개념", "AI 리터러시는 디지털 리터러시의 확장 개념", "디지털 리터러시가 AI 리터러시를 포함", "두 개념은 관련이 없음"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT 대화에서 '컨텍스트 윈도우(Context Window)'란?",
+    opts: ["ChatGPT 화면 크기 설정", "한 대화에서 AI가 처리할 수 있는 최대 토큰 수", "ChatGPT 설정 창", "인터넷 브라우저 창"],
+    ans: 1
+  },
+  {
+    q: "학생들에게 AI 활용 교육을 할 때 가장 먼저 다뤄야 할 내용은?",
+    opts: ["코딩 교육", "AI 윤리와 책임 있는 사용", "AI 하드웨어 이해", "영어 학습"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 활용한 협동 학습에서 가장 효과적인 방법은?",
+    opts: ["각자 AI와만 대화", "AI 결과를 비판적으로 평가하고 토론하는 그룹 활동", "AI 답변을 그대로 공유", "AI 사용 없이 진행"],
+    ans: 1
+  },
+  {
+    q: "생성형 AI 도구 중 이미지 생성에 특화된 것은?",
+    opts: ["ChatGPT", "DALL-E / Midjourney / Stable Diffusion", "GitHub Copilot", "Google Bard"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 활용한 '소크라테스식 질문법' 수업에서 AI의 역할은?",
+    opts: ["정답을 바로 제공하는 역할", "학생이 스스로 생각하도록 유도하는 질문을 생성하는 역할", "시험을 출제하는 역할", "숙제를 채점하는 역할"],
+    ans: 1
+  },
+  {
+    q: "AI 교육 지도사가 ChatGPT로 수업 계획서를 작성할 때 포함해야 할 핵심 요소가 아닌 것은?",
+    opts: ["학습 목표", "AI 모델의 파라미터 수", "평가 방법", "학습 활동"],
+    ans: 1
+  },
+  {
+    q: "다음 중 ChatGPT의 올바른 교육적 활용 사례는?",
+    opts: ["학생 대신 과제를 완성하는 것", "개념 설명, 연습 문제 생성, 피드백 제공 도구로 활용", "시험 답안을 제공하는 것", "모든 수업을 AI로 대체하는 것"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT의 'System Prompt'의 역할은?",
+    opts: ["사용자의 첫 번째 질문", "AI의 행동 방식과 역할을 사전에 설정하는 지시문", "AI 서버 시스템 명령어", "결제 정보 입력 창"],
+    ans: 1
+  },
+  {
+    q: "AI 기술이 교육 평등에 미칠 수 있는 부정적 영향은?",
+    opts: ["더 다양한 학습 자료 제공", "기술 접근성 격차로 인한 교육 불평등 심화", "학습 속도 향상", "교사 업무 감소"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 수업에서 활용할 때 '학생 AI 활용 가이드라인' 수립이 필요한 이유로 가장 적절한 것은?",
+    opts: ["AI 사용을 금지하기 위해", "학문적 정직성 유지 및 올바른 AI 활용 방향 제시", "교사 업무 증가 방지", "AI 비용 절감"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT Plus(유료)와 무료 버전의 주요 차이점은?",
+    opts: ["언어 지원 범위가 다름", "더 빠른 응답속도, 최신 모델 접근, 플러그인 기능 등", "한국어 지원 여부", "대화 저장 여부"],
+    ans: 1
+  },
+  {
+    q: "교육 현장에서 개인정보 보호와 관련하여 ChatGPT 사용 시 주의할 점은?",
+    opts: ["학생 개인정보를 ChatGPT에 입력하지 않는 것", "모든 학생 정보를 AI와 공유하는 것", "AI에게 학생 성적을 알려주는 것", "학부모 연락처를 저장하는 것"],
+    ans: 0
+  },
+  {
+    q: "멀티모달 AI(Multimodal AI)란?",
+    opts: ["여러 AI 모델을 동시에 사용하는 것", "텍스트, 이미지, 음성 등 다양한 형태의 데이터를 처리하는 AI", "여러 언어를 지원하는 AI", "다수의 사용자가 동시에 사용하는 AI"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 활용하여 '차별화 수업(Differentiated Instruction)'을 구현하는 방법은?",
+    opts: ["모든 학생에게 동일한 자료 제공", "학생 수준별 맞춤 설명, 심화 자료, 보충 자료를 각각 생성", "AI가 모든 수업을 진행", "학생이 직접 AI를 조작"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT가 코딩 교육에서 활용될 수 있는 방법은?",
+    opts: ["코드 실행 환경 제공", "코드 설명, 디버깅 도움, 예제 코드 생성 보조", "자동 프로그램 배포", "서버 관리"],
+    ans: 1
+  },
+  {
+    q: "AI 교육 지도사가 수업에서 AI 도구를 선택할 때 고려해야 할 사항이 아닌 것은?",
+    opts: ["학습 목표와의 연계성", "AI 개발자의 국적", "학생 연령대와 디지털 리터러시 수준", "개인정보 보호 정책"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 활용한 외국어 교육의 장점으로 가장 적절한 것은?",
+    opts: ["완벽한 발음 교정 제공", "24시간 언제든지 원어민 수준의 대화 연습 가능", "문법 오류 없는 완벽한 번역", "외국어 능력시험 자동 합격"],
+    ans: 1
+  },
+  {
+    q: "생성형 AI 사용 시 '사실 확인(Fact-checking)'이 중요한 이유는?",
+    opts: ["AI는 인터넷에서만 정보를 가져오기 때문", "AI가 그럴듯하지만 틀린 정보를 생성할 수 있기 때문", "AI의 언어가 부정확하기 때문", "AI의 처리 속도가 느리기 때문"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 활용한 '플립드 러닝(Flipped Learning)'의 구조는?",
+    opts: ["수업 중 AI로 모든 학습", "AI로 사전 학습 → 수업 중 심화 토론 및 적용", "AI 없이 집에서만 학습", "수업 후에만 AI 활용"],
+    ans: 1
+  },
+  {
+    q: "AI 교육 지도사 자격과정에서 '프롬프트 리터러시(Prompt Literacy)'가 중요한 이유는?",
+    opts: ["AI를 프로그래밍하기 위해", "AI에게 효과적인 지시를 내려 원하는 결과를 얻는 능력이 핵심이기 때문", "AI의 오류를 수정하기 위해", "AI 하드웨어를 관리하기 위해"],
+    ans: 1
+  },
+  {
+    q: "다음 중 ChatGPT를 활용한 창의적 글쓰기 교육 방법으로 가장 효과적인 것은?",
+    opts: ["AI가 전체 글을 대신 써주기", "AI를 아이디어 브레인스토밍 파트너로 활용하고 학생이 직접 작성", "AI 글을 그대로 제출", "글쓰기 과제를 없애기"],
+    ans: 1
+  },
+  {
+    q: "AI 교육 지도사로서 학부모에게 AI 교육을 설명할 때 가장 중요한 메시지는?",
+    opts: ["AI가 교사를 대체한다", "AI는 학습 보조 도구이며 비판적 활용 능력이 중요하다", "모든 숙제를 AI로 해결 가능하다", "AI 교육은 코딩만 포함된다"],
+    ans: 1
+  },
+  {
+    q: "ChatGPT를 활용한 STEAM 교육에서 AI의 역할로 가장 적절한 것은?",
+    opts: ["과학 실험을 대신 수행", "아이디어 발산, 정보 탐색, 결과물 정리 등 학습 과정 전반 지원", "예술 작품을 자동 완성", "수학 시험을 자동 채점"],
+    ans: 1
+  }
+];
+
+// ══════════════════════════════════════════
+// 앱 로직
+// ══════════════════════════════════════════
+let examQuestions = [];
+let answers = {};
+let timerInterval = null;
+let timeLeft = 40 * 60;
+let applicantName = '';
+
+function showScreen(name) {
+  document.querySelectorAll('[data-screen]').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[data-screen="${name}"]`).classList.add('active');
+}
+
+function startExam() {
+  const nameEl = document.getElementById('inp-name');
+  applicantName = nameEl.value.trim();
+  if (!applicantName) { nameEl.focus(); nameEl.style.borderColor = '#e05c5c'; return; }
+  nameEl.style.borderColor = '';
+
+  // 30문항 랜덤 선택
+  const shuffled = [...QUESTION_BANK].sort(() => Math.random() - 0.5);
+  examQuestions = shuffled.slice(0, 30);
+
+  renderQuestions();
+  showScreen('exam');
+  startTimer();
+  window.scrollTo(0, 0);
+}
+
+function renderQuestions() {
+  const wrap = document.getElementById('questions-wrap');
+  wrap.innerHTML = examQuestions.map((q, i) => `
+    <div class="question-card" id="qcard-${i}">
+      <div class="q-num">문제 ${i + 1} / 30</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((opt, j) => `
+          <button class="option" id="opt-${i}-${j}" onclick="selectAnswer(${i},${j})">
+            <div class="circle">${['①','②','③','④'][j]}</div>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectAnswer(qi, oi) {
+  answers[qi] = oi;
+  // UI 업데이트
+  examQuestions[qi].opts.forEach((_, j) => {
+    const el = document.getElementById(`opt-${qi}-${j}`);
+    el.classList.toggle('selected', j === oi);
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = Object.keys(answers).length;
+  document.getElementById('prog-label').textContent = `${done} / 30 답변 완료`;
+  document.getElementById('prog-fill').style.width = `${(done/30)*100}%`;
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60).toString().padStart(2,'0');
+    const s = (timeLeft % 60).toString().padStart(2,'0');
+    const el = document.getElementById('timer');
+    el.textContent = `${m}:${s}`;
+    el.className = 'timer' + (timeLeft <= 120 ? ' warn' : '');
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitExam(true); }
+  }, 1000);
+}
+
+function submitExam(auto = false) {
+  if (!auto && Object.keys(answers).length < 30) {
+    document.getElementById('unanswered-note').style.display = 'block';
+    // 미답변 문항으로 스크롤
+    for (let i = 0; i < 30; i++) {
+      if (answers[i] === undefined) {
+        document.getElementById(`qcard-${i}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        break;
+      }
+    }
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let correct = 0;
+  examQuestions.forEach((q, i) => {
+    if (answers[i] === q.ans) correct++;
+  });
+
+  const score = Math.round((correct / 30) * 100);
+  const passed = score >= 60;
+
+  showResult(score, correct, passed);
+}
+
+function showResult(score, correct, passed) {
+  showScreen('result');
+  window.scrollTo(0, 0);
+
+  document.getElementById('result-hero').innerHTML = `
+    <div style="font-size:16px;color:var(--text-sub);margin-bottom:4px;">${applicantName}님의 최종 점수</div>
+    <div class="score-display ${passed ? 'pass' : 'fail'}">${score}점</div>
+    <div class="result-badge ${passed ? 'pass' : 'fail'}">${passed ? '🎉 합격' : '😢 불합격'}</div>
+    <div class="result-sub">${passed ? '✅ 60점 이상 합격 기준 충족' : '❌ 합격 기준(60점) 미달'}</div>
+  `;
+
+  document.getElementById('result-stats').innerHTML = `
+    <div class="stat"><div class="sv">${correct}</div><div class="sl">정답 문항</div></div>
+    <div class="stat"><div class="sv">${30 - correct}</div><div class="sl">오답 문항</div></div>
+    <div class="stat"><div class="sv">${score}점</div><div class="sl">최종 점수</div></div>
+  `;
+
+  const actionEl = document.getElementById('result-action');
+  if (passed) {
+    actionEl.innerHTML = `
+      <a class="cert-link" href="http://www.autocert.ai.kr/shop_goods/goods_view.htm?category=01010000&goods_idx=54655" target="_blank">
+        🏆 자격증 취득하러 가기 →
+      </a>
+    `;
+  } else {
+    actionEl.innerHTML = `
+      <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:12px;padding:16px;text-align:center;font-size:14px;color:#795548;margin-top:16px;">
+        💪 아직 60점 이상이 필요합니다. 다시 도전해 보세요!
+      </div>
+    `;
+  }
+}
+</script>
+</body>
+</html>
